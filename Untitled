@@ -1,0 +1,37 @@
+services:
+2 db:
+3 image: pgvector/pgvector:pg16
+4 environment:
+5 POSTGRES_DB: lms
+6 POSTGRES_USER: lms
+7 POSTGRES_PASSWORD: secret
+8 ports: ["5432:5432"]
+9 volumes: [pgdata:/var/lib/postgresql/data]
+10
+11 redis:
+12 image: redis:7-alpine
+13 ports: ["6379:6379"]
+14
+15 rabbitmq:
+16 image: rabbitmq:3-management
+17 ports: ["5672:5672", "15672:15672"]
+18
+19 minio:
+20 image: minio/minio:latest
+21 command: server /data --console-address ":9001"
+22 environment:
+23 MINIO_ROOT_USER: minio
+24 MINIO_ROOT_PASSWORD: miniosecret
+25 ports: ["9000:9000", "9001:9001"]
+26 volumes: [miniodata:/data]
+27
+28 lms_app:
+29 build: ./lms-backend
+30 environment:
+31 APP_ENV: local
+32 APP_DEBUG: "true"
+33 APP_URL: http://localhost:8080
+34
+35 DB_CONNECTION: pgsql
+36 DB_HOST: db
+37 DB_P
